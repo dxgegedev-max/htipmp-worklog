@@ -1,0 +1,397 @@
+# htipmp-worklog
+
+> 海泰项目管理一体化平台（htipmp）每日工作日志自动化 · OpenCode / Claude Code Skill
+
+[![version](https://img.shields.io/badge/version-1.0.0-blue.svg)](CHANGELOG.md)
+[![python](https://img.shields.io/badge/python-3.9%2B-3776AB.svg)](https://www.python.org/)
+[![license](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+每天在 `ht.haitaiinc.com` 上选任务、写日志、提交，重复且容易忘。这个技能把整套流程交给 AI Agent 或一条命令完成：
+
+- 自动登录（Cookie 会话，登录一次即可复用配置）
+- 自动列出「我的工程任务 / 我的任务」，按任务 ID 选择
+- 用户没给内容时，读取该任务历史日志生成当天草稿
+- 保存前校验：未来日期、报销锁定、敏感词、当日 24 小时上限、合同/人员匹配
+- 保存后回查确认，支持查看和删除当天日志
+- Windows PowerShell 下提供 `--out`，避免中文 JSON 被截断
+
+---
+
+## 目录
+
+- [环境要求](#环境要求)
+- [一键安装](#一键安装)
+  - [给 AI Agent 的安装提示词](#给-ai-agent-的安装提示词)
+  - [命令行一键安装](#命令行一键安装)
+  - [手动安装](#手动安装)
+- [首次配置](#首次配置)
+- [使用](#使用)
+- [命令速查](#命令速查)
+- [工作原理](#工作原理)
+- [安全与隐私](#安全与隐私)
+- [项目结构](#项目结构)
+- [常见问题](#常见问题)
+- [更新与卸载](#更新与卸载)
+- [License](#license)
+
+---
+
+## 环境要求
+
+| 项目 | 要求 |
+|---|---|
+| Python | 3.9+ |
+| 依赖 | [`requests`](https://pypi.org/project/requests/) |
+| 系统 | Windows 10/11、macOS、Linux 均可 |
+| 账号 | 海泰项目管理平台（htipmp）授权账号 |
+| 客户端 | OpenCode、Claude Code 等支持 skills 的 Agent（可选） |
+
+---
+
+## 一键安装
+
+> 下面的 `YOUR_GITHUB_USER` 是占位符，使用前替换成实际仓库地址（或直接把仓库里的 `install.ps1` / `install.sh` 下发给 Agent）。
+
+### 给 AI Agent 的安装提示词
+
+把整段复制给 OpenCode / Claude Code / Codex 等 Agent，它会自动完成安装：
+
+```text
+帮我安装 htipmp-worklog 技能（海泰项目管理平台工作日志自动化）。
+
+1. 从 https://github.com/YOUR_GITHUB_USER/htipmp-worklog 克隆或下载仓库
+2. 安装到 OpenCode 技能目录：~/.config/opencode/skills/htipmp-worklog
+   （Windows 为 %USERPROFILE%\.config\opencode\skills\htipmp-worklog）
+   只需 SKILL.md、scripts/、references/ 三部分
+3. 安装 Python 依赖：python -m pip install requests
+4. 运行 python <技能目录>/scripts/htipmp.py --version 验证，应输出 htipmp-worklog 1.0.0
+5. 告诉我安装结果，并提醒我执行 setup 配置账号和密码
+
+注意：不要把密码写进任何文件或回复里；没有仓库地址时先问我。
+```
+
+### 命令行一键安装
+
+**Windows（PowerShell）**
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/YOUR_GITHUB_USER/htipmp-worklog/main/install.ps1 | iex"
+```
+
+**macOS / Linux / WSL**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/YOUR_GITHUB_USER/htipmp-worklog/main/install.sh | bash
+```
+
+**已经下载了仓库**（离线安装）：
+
+```powershell
+# Windows
+.\install.ps1
+.\install.ps1 -Dest "D:\my-skills"   # 自定义技能目录
+```
+
+```bash
+# macOS / Linux
+chmod +x install.sh
+./install.sh
+DEST="$HOME/my-skills" ./install.sh  # 自定义技能目录
+```
+
+> 仓库地址不同时：Windows 用 `.\install.ps1 -Repo owner/repo`，macOS/Linux 用 `REPO=owner/repo ./install.sh`；通过 `curl | bash` 安装时可写成 `curl ... | REPO=owner/repo bash`。
+
+安装脚本会：
+
+1. 把 `SKILL.md`、`scripts/`、`references/` 复制到技能目录（默认 `~/.config/opencode/skills/htipmp-worklog`）
+2. 检查 Python，缺少 `requests` 时自动 `pip install`
+3. 执行 `htipmp.py --version` 验证
+
+### 手动安装
+
+```bash
+git clone --depth 1 https://github.com/YOUR_GITHUB_USER/htipmp-worklog.git
+```
+
+Windows：
+
+```powershell
+$dst = "$env:USERPROFILE\.config\opencode\skills\htipmp-worklog"
+New-Item -ItemType Directory -Force $dst | Out-Null
+Copy-Item .\htipmp-worklog\SKILL.md, .\htipmp-worklog\scripts, .\htipmp-worklog\references -Destination $dst -Recurse -Force
+python -m pip install requests
+python "$dst\scripts\htipmp.py" --version
+```
+
+macOS / Linux：
+
+```bash
+dst="$HOME/.config/opencode/skills/htipmp-worklog"
+mkdir -p "$dst"
+cp -R htipmp-worklog/SKILL.md htipmp-worklog/scripts htipmp-worklog/references "$dst"/
+python3 -m pip install --user requests
+python3 "$dst/scripts/htipmp.py" --version
+```
+
+> 也可以直接下载 GitHub 的 zip 包，解压后把 `SKILL.md`、`scripts/`、`references/` 复制到上面的目录。
+> 使用 Claude Code 时，把目标目录换成 `~/.claude/skills/htipmp-worklog` 即可，命令完全相同。
+
+---
+
+## 首次配置
+
+保存账号密码（只需一次）：
+
+```powershell
+$S = "$env:USERPROFILE\.config\opencode\skills\htipmp-worklog\scripts\htipmp.py"
+python $S setup --username <用户名> --password <密码> --hours 8
+```
+
+也可以只传用户名，让脚本交互式输入密码（不回显）：
+
+```powershell
+python $S setup --username <用户名>
+```
+
+检查登录和今日状态：
+
+```powershell
+python $S doctor
+```
+
+输出示例：
+
+```text
+配置: C:\Users\me\.config\opencode\htipmp.json (已存在)
+密码: 已配置
+登录: zhangsan (张三)
+任务: 工程 2 个，研发进行中 0 个
+今日: 2026-12-01 已写 0 条，合计 0 小时
+```
+
+配置默认保存在 `~/.config/opencode/htipmp.json`（Windows 为 `%USERPROFILE%\.config\opencode\htipmp.json`），**包含明文密码**，请勿提交到 Git。也可以用环境变量代替：
+
+```powershell
+$env:HTIPMP_USER = "<用户名>"
+$env:HTIPMP_PASSWORD = "<密码>"
+$env:HTIPMP_BASE = "http://ht.haitaiinc.com:1008/htipmp/"
+```
+
+---
+
+## 使用
+
+安装并配置好后，直接对 Agent 说：
+
+```text
+写今天的日志
+```
+
+Agent 会按 `SKILL.md` 的流程执行：
+
+1. `list` 列出任务，按用户指定的任务 ID 或默认第一个「执行中」任务
+2. 用户没给内容时，用 `history` 读取该任务历史日志，生成 2~4 行草稿
+3. 汇总任务、项目、日期、工时、类型、内容，向用户确认
+4. `save` 保存，再用 `today` 回查，返回日志 ID
+
+手动使用：
+
+```powershell
+python $S list
+python $S save --task 206638 --content "工作内容" --hours 8
+python $S today
+```
+
+多行内容：
+
+```powershell
+$content = @"
+第一件事
+第二件事
+第三件事
+"@
+python $S save --task 206638 --content $content --hours 8
+```
+
+先预览不保存：
+
+```powershell
+python $S save --task 206638 --content "..." --hours 8 --dry-run
+```
+
+---
+
+## 命令速查
+
+| 命令 | 说明 |
+|---|---|
+| `setup` | 保存账号密码到本地配置 |
+| `doctor` | 检查配置、登录、任务数量、今日已写日志 |
+| `list` | 列出工程 + 研发进行中任务 |
+| `list --source eng` | 只看工程任务 |
+| `list --source rnd --all` | 研发任务，包含已完成/作废 |
+| `history --task <ID> --days 14` | 读取历史日志（生成草稿用） |
+| `today` | 查看今天已写日志 |
+| `logtypes --task <ID>` | 查看任务可用的日志类型 |
+| `save --task <ID> --content "..." --hours 8` | 保存日志 |
+| `save ... --dry-run` | 只校验并预览，不保存 |
+| `delete --id <日志ID> --task <任务ID>` | 删除错误日志 |
+
+通用选项：
+
+| 选项 | 说明 |
+|---|---|
+| `--json` | 输出 JSON，可写在子命令前或后 |
+| `--out <文件>` | 同时写入 UTF-8 文件（PowerShell 解析 JSON 时推荐） |
+| `--username` / `--password` / `--base` | 临时覆盖配置 |
+| `--version` | 显示版本 |
+
+在 Windows PowerShell 中解析 JSON 的正确姿势：
+
+```powershell
+python $S list --json --out "$env:TEMP\htipmp-list.json"
+$data = Get-Content "$env:TEMP\htipmp-list.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+```
+
+---
+
+## 工作原理
+
+```
+登录 verifyUser
+   ↓  Cookie: tokenId / userid_* / name_*
+任务列表
+   ├─ 工程任务  ipmp.expjmg / Exworklog / taskDate
+   └─ 研发任务  ipmp.my / Issuetask / issuetask
+   ↓
+标签 getLabels（项目名、任务名、类型）
+   ↓
+校验 checklogdate / checkSensitiveWord / checkPJsave / 当日工时
+   ↓
+保存 saveLog（data=JSON）
+   ↓
+回查 logDetails / mylogs 确认
+```
+
+所有业务接口统一为：
+
+```
+POST do?module=<module>&action=<Action>&method=execute
+表单: executeName=<方法名> + 业务参数
+```
+
+详细接口说明见 [`references/api.md`](references/api.md)。
+
+---
+
+## 安全与隐私
+
+- 本工具只适用于**你自己的授权账号**，请遵守所在公司的系统使用规定。
+- 仓库不包含任何账号、密码或 Cookie；配置只存在本机。
+- 登录失败一次即停止，不会反复尝试密码。
+- 不写未来日期；当日累计工时超过 24 小时会被拒绝。
+- 日志内容会经过站点敏感词校验，命中时按提示换词。
+- 删除日志是真实删除，Agent 必须先征得用户确认。
+- 历史日志只用于生成草稿，不会伪造用户没做的工作。
+
+---
+
+## 项目结构
+
+```text
+htipmp-worklog/
+├── SKILL.md              # Agent 技能入口（触发条件 + 流程 + 边界）
+├── scripts/
+│   └── htipmp.py         # CLI：登录、任务、历史、校验、保存、删除
+├── references/
+│   └── api.md            # 站点接口参考
+├── install.ps1           # Windows 一键安装
+├── install.sh            # macOS / Linux 一键安装
+├── CHANGELOG.md
+├── LICENSE
+└── README.md
+```
+
+---
+
+## 常见问题
+
+**Q：提示“登录失败”？**
+确认用户名密码是否正确，重新执行 `setup`。脚本不会连续重试，避免账号被锁。
+
+**Q：找不到任务？**
+`list --source rnd --all` 查看全部研发任务；工程任务来自「我的工程任务」，研发任务来自「我的任务」。
+
+**Q：保存提示“包含敏感词”？**
+站点敏感词是硬校验。例如「医院」会被拦截，可写成「院区」「项目」等；按报错里的 `detectedWords` 调整即可。
+
+**Q：保存提示超过 24 小时？**
+当天已有日志工时加上本次超过 24 小时，减少本次工时或换日期。
+
+**Q：PowerShell 里 `ConvertFrom-Json` 报错？**
+PowerShell 5.1 会用 GBK 解码子进程输出导致中文截断。用 `--out` 写文件后再读：
+
+```powershell
+python $S list --json --out "$env:TEMP\htipmp-list.json"
+Get-Content "$env:TEMP\htipmp-list.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+```
+
+**Q：提示“日期锁定”？**
+该日期已完成出差报销，不能再写或改日志。
+
+**Q：删除失败？**
+确认日志 ID 与任务 ID 匹配；工程日志和研发日志使用不同删除接口，脚本会自动尝试。
+
+---
+
+## 更新与卸载
+
+更新：重新运行安装脚本即可覆盖技能文件，账号配置不受影响。
+
+```powershell
+irm https://raw.githubusercontent.com/YOUR_GITHUB_USER/htipmp-worklog/main/install.ps1 | iex
+```
+
+卸载：
+
+```powershell
+Remove-Item "$env:USERPROFILE\.config\opencode\skills\htipmp-worklog" -Recurse -Force
+Remove-Item "$env:USERPROFILE\.config\opencode\htipmp.json" -Force   # 可选：删除账号配置
+```
+
+```bash
+rm -rf "$HOME/.config/opencode/skills/htipmp-worklog"
+rm -f "$HOME/.config/opencode/htipmp.json"   # 可选
+```
+
+版本记录见 [`CHANGELOG.md`](CHANGELOG.md)。
+
+---
+
+## License
+
+[MIT](LICENSE)
+
+---
+
+## English
+
+`htipmp-worklog` is a skill/CLI that automates daily work-log submission on the Haitai project management platform (`ht.haitaiinc.com`).
+
+It logs in with your credentials, lists your engineering/R&D tasks, drafts today's log from your history when no content is given, validates date/hours/sensitive words, saves the log, and verifies it afterwards. It works as an OpenCode/Claude Code skill or as a standalone Python CLI.
+
+Install (replace `YOUR_GITHUB_USER`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/YOUR_GITHUB_USER/htipmp-worklog/main/install.sh | bash
+```
+
+Then:
+
+```bash
+python3 ~/.config/opencode/skills/htipmp-worklog/scripts/htipmp.py setup --username <user>
+python3 ~/.config/opencode/skills/htipmp-worklog/scripts/htipmp.py list
+python3 ~/.config/opencode/skills/htipmp-worklog/scripts/htipmp.py save --task <id> --content "..." --hours 8
+```
+
+Use only with your own authorized account. Credentials stay on your machine. MIT licensed.
