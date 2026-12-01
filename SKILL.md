@@ -3,7 +3,7 @@ name: htipmp-worklog
 description: 海泰项目管理一体化平台（htipmp，http://ht.haitaiinc.com:1008/htipmp/）每日工作日志自动化。登录获取 Cookie，列出“我的工程任务/我的任务”，选择任务，读取历史日志生成或使用用户给定内容，校验工时与日期后保存日志，并支持查看/删除当天日志。Use when the user asks to 写日志、记日志、填日志、今日日志、工作日报、海泰项目管理平台、htipmp，或要求根据历史日志自动生成今天的工作日志。
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # 海泰项目管理平台工作日志

@@ -18,7 +18,7 @@ import os
 import sys
 import urllib.parse
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 try:
     import requests

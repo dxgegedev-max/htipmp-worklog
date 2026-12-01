@@ -2,7 +2,7 @@
 
 > 海泰项目管理一体化平台（htipmp）每日工作日志自动化 · OpenCode / Claude Code Skill
 
-[![version](https://img.shields.io/badge/version-1.0.0-blue.svg)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-1.0.1-blue.svg)](CHANGELOG.md)
 [![python](https://img.shields.io/badge/python-3.9%2B-3776AB.svg)](https://www.python.org/)
 [![license](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -32,6 +32,7 @@
 - [项目结构](#项目结构)
 - [常见问题](#常见问题)
 - [更新与卸载](#更新与卸载)
+- [免责声明](#免责声明)
 - [License](#license)
 
 ---
@@ -64,7 +65,7 @@
    （Windows 为 %USERPROFILE%\.config\opencode\skills\htipmp-worklog）
    只需 SKILL.md、scripts/、references/ 三部分
 3. 安装 Python 依赖：python -m pip install requests
-4. 运行 python <技能目录>/scripts/htipmp.py --version 验证，应输出 htipmp-worklog 1.0.0
+4. 运行 python <技能目录>/scripts/htipmp.py --version 验证，应输出 htipmp-worklog 1.0.1
 5. 告诉我安装结果，并提醒我执行 setup 配置账号和密码
 
 注意：不要把密码写进任何文件或回复里；没有仓库地址时先问我。
@@ -368,6 +369,20 @@ rm -f "$HOME/.config/opencode/htipmp.json"   # 可选
 
 ---
 
+## 免责声明
+
+本项目为个人利用业余时间编写的效率工具，**与海泰项目管理平台（htipmp）及其开发、运营、关联公司，以及作者所在单位均无任何隶属、授权、合作、背书或雇佣关系**。项目不代表上述任何一方的官方立场，相关问题请勿向其反馈或追责。
+
+- **仅供个人自用**：使用者必须是对应系统的合法授权用户，并自行遵守所在单位的规章制度、保密要求、数据安全与审计规定，以及当地法律法规。
+- **风险自负**：因使用、误用或无法使用本工具而产生的任何直接或间接后果——包括但不限于日志内容错误、工时或数据异常、账号被限制、数据泄露、违反公司规定或法律——均由使用者自行承担，**与作者本人无关**，作者不承担任何责任。
+- **无担保**：本项目按“现状（AS IS）”提供，不附带任何明示或暗示的担保，包括但不限于适用性、稳定性与无错误。站点接口、页面或校验规则可能随时变更，导致功能失效。
+- **数据与凭证**：请勿将账号、密码、Cookie、日志内容或任何公司数据提交到本仓库、Issue、PR 或其他公开渠道；由此造成的泄露由提交者自行负责。
+- **合规使用**：如所在单位禁止使用第三方自动化工具访问内部系统，请立即停止使用本工具。
+
+如果你不同意上述任何一条，请勿安装或使用本项目。
+
+---
+
 ## License
 
 [MIT](LICENSE)
@@ -395,3 +410,5 @@ python3 ~/.config/opencode/skills/htipmp-worklog/scripts/htipmp.py save --task <
 ```
 
 Use only with your own authorized account. Credentials stay on your machine. MIT licensed.
+
+**Disclaimer**: This is an unofficial personal project. It is **not affiliated with, authorized by, endorsed by, or in any way connected to** Haitai (htipmp), its operating company, or the author's employer. Use it only if you are an authorized user and doing so complies with your organization's rules and applicable law. You assume all risk and responsibility for any consequences arising from its use; the author provides the software "as is", without warranty of any kind, and accepts no liability. Never commit credentials, cookies, or company data to this repository or any public channel.
