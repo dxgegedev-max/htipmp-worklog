@@ -1,6 +1,6 @@
 # htipmp-worklog
 
-> 海泰项目管理一体化平台（htipmp）每日工作日志自动化 · OpenCode / Claude Code Skill
+> 海泰项目管理一体化平台（htipmp）每日工作日志自动化 · Agent Skill / Python CLI
 
 [![version](https://img.shields.io/badge/version-1.0.1-blue.svg)](CHANGELOG.md)
 [![python](https://img.shields.io/badge/python-3.9%2B-3776AB.svg)](https://www.python.org/)
@@ -45,7 +45,7 @@
 | 依赖 | [`requests`](https://pypi.org/project/requests/) |
 | 系统 | Windows 10/11、macOS、Linux 均可 |
 | 账号 | 海泰项目管理平台（htipmp）授权账号 |
-| 客户端 | OpenCode、Claude Code 等支持 skills 的 Agent（可选） |
+| 客户端 | 任意支持 Skills 的 Agent（OpenCode、Claude Code、Codex 等），或纯 CLI（可选） |
 
 ---
 
@@ -55,18 +55,22 @@
 
 ### 给 AI Agent 的安装提示词
 
-把整段复制给 OpenCode / Claude Code / Codex 等 Agent，它会自动完成安装：
+把整段复制给任意 AI Agent（OpenCode、Claude Code、Codex、Cursor、Windsurf 等）。它会按自身规范安装；不支持技能机制的 Agent 也能用，脚本可以直接当普通 CLI 调用：
 
 ```text
-帮我安装 htipmp-worklog 技能（海泰项目管理平台工作日志自动化）。
+帮我安装 htipmp-worklog 技能（海泰项目管理平台工作日志自动化，Python CLI + Skill）。
 
-1. 从 https://github.com/dxgegedev-max/htipmp-worklog 克隆或下载仓库
-2. 安装到 OpenCode 技能目录：~/.config/opencode/skills/htipmp-worklog
-   （Windows 为 %USERPROFILE%\.config\opencode\skills\htipmp-worklog）
-   只需 SKILL.md、scripts/、references/ 三部分
+仓库：https://github.com/dxgegedev-max/htipmp-worklog
+
+1. 把仓库克隆或下载到你的技能目录（skills 目录），目录名用 htipmp-worklog：
+   - 支持 Agent Skills 的客户端：放到你默认加载技能的目录
+   - 不支持技能机制：放到任意固定目录（如 ~/.local/share/htipmp-worklog），之后直接用 CLI 调用
+   - 不确定我的客户端该怎么放时，先告诉我计划安装的路径，再继续
+2. 保留 SKILL.md、scripts/、references/ 三部分
 3. 安装 Python 依赖：python -m pip install requests
-4. 运行 python <技能目录>/scripts/htipmp.py --version 验证，应输出 htipmp-worklog 1.0.1
-5. 告诉我安装结果，并提醒我执行 setup 配置账号和密码
+4. 运行 <安装目录>/scripts/htipmp.py --version 验证，应输出 htipmp-worklog 1.0.1
+5. 告诉我实际安装路径和验证结果，并提醒我配置账号：
+   python <安装目录>/scripts/htipmp.py setup --username <用户名>
 
 注意：不要把密码写进任何文件或回复里；没有仓库地址时先问我。
 ```
@@ -107,7 +111,7 @@ DEST="$HOME/my-skills" ./install.sh  # 自定义技能目录
 
 安装脚本会：
 
-1. 把 `SKILL.md`、`scripts/`、`references/` 复制到技能目录（默认 `~/.config/opencode/skills/htipmp-worklog`）
+1. 把 `SKILL.md`、`scripts/`、`references/` 复制到技能目录（默认 `~/.config/opencode/skills/htipmp-worklog`，可用 `-Dest` / `DEST` 指向任意客户端的目录）
 2. 检查 Python，缺少 `requests` 时自动 `pip install`
 3. 执行 `htipmp.py --version` 验证
 
@@ -117,7 +121,16 @@ DEST="$HOME/my-skills" ./install.sh  # 自定义技能目录
 git clone --depth 1 https://github.com/dxgegedev-max/htipmp-worklog.git
 ```
 
-Windows：
+把 `SKILL.md`、`scripts/`、`references/` 复制到你所使用 Agent 的技能目录。常见位置：
+
+| 客户端 | 技能目录 |
+|---|---|
+| OpenCode | `~/.config/opencode/skills/` |
+| Claude Code | `~/.claude/skills/` |
+| 其他支持 Skills 的客户端 | 按客户端文档，通常是 `~/.<客户端>/skills/` |
+| 不支持技能机制的 Agent / 纯 CLI | 任意固定目录，如 `~/tools/htipmp-worklog/` |
+
+Windows（把 `$dst` 换成上表对应的目录）：
 
 ```powershell
 $dst = "$env:USERPROFILE\.config\opencode\skills\htipmp-worklog"
@@ -137,17 +150,22 @@ python3 -m pip install --user requests
 python3 "$dst/scripts/htipmp.py" --version
 ```
 
-> 也可以直接下载 GitHub 的 zip 包，解压后把 `SKILL.md`、`scripts/`、`references/` 复制到上面的目录。
-> 使用 Claude Code 时，把目标目录换成 `~/.claude/skills/htipmp-worklog` 即可，命令完全相同。
+> 也可以直接下载 GitHub 的 zip 包，解压后复制 `SKILL.md`、`scripts/`、`references/`。
+> 路径只是换个位置，命令完全相同；如果客户端没有技能机制，把 `scripts/htipmp.py` 当普通命令行工具用即可。
 
 ---
 
 ## 首次配置
 
-保存账号密码（只需一次）：
+先把 `$S` 换成你的实际安装路径（下面以 OpenCode 默认目录为例，其他客户端同理）：
 
 ```powershell
 $S = "$env:USERPROFILE\.config\opencode\skills\htipmp-worklog\scripts\htipmp.py"
+```
+
+保存账号密码（只需一次）：
+
+```powershell
 python $S setup --username <用户名> --password <密码> --hours 8
 ```
 
@@ -396,7 +414,7 @@ rm -f "$HOME/.config/opencode/htipmp.json"   # 可选
 
 `htipmp-worklog` is a skill/CLI that automates daily work-log submission on the Haitai project management platform (`ht.haitaiinc.com`).
 
-It logs in with your credentials, lists your engineering/R&D tasks, drafts today's log from your history when no content is given, validates date/hours/sensitive words, saves the log, and verifies it afterwards. It works as an OpenCode/Claude Code skill or as a standalone Python CLI.
+It logs in with your credentials, lists your engineering/R&D tasks, drafts today's log from your history when no content is given, validates date/hours/sensitive words, saves the log, and verifies it afterwards. It works as a skill for any Agent Skills-compatible client (OpenCode, Claude Code, Codex, Cursor, etc.) or as a standalone Python CLI.
 
 Install:
 
