@@ -76,7 +76,7 @@
 **Windows（PowerShell）**
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/dxgegedev-max/htipmp-worklog/main/install.ps1 | iex"
+iex ((irm https://raw.githubusercontent.com/dxgegedev-max/htipmp-worklog/main/install.ps1).Content.TrimStart([char]0xFEFF))
 ```
 
 **macOS / Linux / WSL**
@@ -84,6 +84,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubus
 ```bash
 curl -fsSL https://raw.githubusercontent.com/dxgegedev-max/htipmp-worklog/main/install.sh | bash
 ```
+
+> Windows 命令里的 `.TrimStart([char]0xFEFF)` 用来去掉脚本开头的 BOM：PowerShell 5.1 直接 `irm | iex` 会把 BOM 当成字符，导致解析失败。也可以先下载再运行：
+> `irm <install.ps1 地址> -OutFile "$env:TEMP\htipmp-install.ps1"; & "$env:TEMP\htipmp-install.ps1"`
 
 **已经下载了仓库**（离线安装）：
 
@@ -350,7 +353,7 @@ Get-Content "$env:TEMP\htipmp-list.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 更新：重新运行安装脚本即可覆盖技能文件，账号配置不受影响。
 
 ```powershell
-irm https://raw.githubusercontent.com/dxgegedev-max/htipmp-worklog/main/install.ps1 | iex
+iex ((irm https://raw.githubusercontent.com/dxgegedev-max/htipmp-worklog/main/install.ps1).Content.TrimStart([char]0xFEFF))
 ```
 
 卸载：

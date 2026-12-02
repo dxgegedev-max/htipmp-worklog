@@ -9,6 +9,12 @@
 - README 增加「免责声明」：非官方项目，与平台及作者单位无关，使用风险自负、按现状提供、禁止提交凭证与公司数据
 - 英文说明同步补充 Disclaimer
 
+### Fixed
+
+- Windows 一键安装：`irm | iex` 遇到脚本 BOM 解析失败，README 改用 `TrimStart([char]0xFEFF)` 并给出下载后运行方案
+- `install.ps1`：git / pip 输出到 stderr 时会被 `$ErrorActionPreference=Stop` 中断
+- `install.ps1`：`git clone` 失败时自动回退到 GitHub zip 下载
+
 ### Changed
 
 - 版本号同步更新为 1.0.1（README 徽章、Agent 安装提示词、技能元数据、CLI）

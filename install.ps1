@@ -91,12 +91,22 @@ if ($ScriptDir -and (Test-Path (Join-Path $ScriptDir "SKILL.md"))) {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
     $git = Get-Command git -ErrorAction SilentlyContinue
+    $cloned = $false
     if ($git) {
         Write-Step "git clone https://github.com/$Repo.git ($Branch)"
-        & git clone --depth 1 --branch $Branch "https://github.com/$Repo.git" (Join-Path $TempDir $SkillName)
-        if ($LASTEXITCODE -ne 0) { throw "git clone 失败，请确认仓库地址和分支。" }
-        $SourceDir = Join-Path $TempDir $SkillName
-    } else {
+        $prevEap = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        & git clone --depth 1 --branch $Branch "https://github.com/$Repo.git" (Join-Path $TempDir $SkillName) 2>&1 | Out-Null
+        $cloneExit = $LASTEXITCODE
+        $ErrorActionPreference = $prevEap
+        if ($cloneExit -eq 0) {
+            $SourceDir = Join-Path $TempDir $SkillName
+            $cloned = $true
+        } else {
+            Write-Warn "git clone 失败，改用 zip 包下载"
+        }
+    }
+    if (-not $cloned) {
         $zip = Join-Path $TempDir "repo.zip"
         $url = "https://github.com/$Repo/archive/refs/heads/$Branch.zip"
         Write-Step "下载 $url"
@@ -138,8 +148,11 @@ if ($python.Count -eq 0) {
     $pythonExe = $python[0]
     $pythonArgs = if ($python.Count -gt 1) { $python[1..($python.Count - 1)] } else { @() }
 
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
     & $pythonExe @pythonArgs -c "import requests" 2>$null
-    if ($LASTEXITCODE -ne 0) {
+    $hasRequests = ($LASTEXITCODE -eq 0)
+    if (-not $hasRequests) {
         if ($SkipDependency) {
             Write-Warn "缺少 requests，已跳过自动安装（-SkipDependency）。请手动执行: python -m pip install requests"
         } else {
@@ -152,11 +165,15 @@ if ($python.Count -eq 0) {
     } else {
         Write-Ok "requests 已安装"
     }
+    $ErrorActionPreference = $prevEap
 
     $script = Join-Path $Target "scripts\htipmp.py"
     if (Test-Path $script) {
         Write-Step "验证安装"
+        $prevEap = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
         & $pythonExe @pythonArgs $script --version
+        $ErrorActionPreference = $prevEap
     }
 }
 
