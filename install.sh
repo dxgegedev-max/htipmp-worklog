@@ -4,12 +4,12 @@
 # 用法：
 #   ./install.sh
 #   DEST="$HOME/my-skills" ./install.sh
-#   curl -fsSL https://raw.githubusercontent.com/YOUR_GITHUB_USER/htipmp-worklog/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/dxgegedev-max/htipmp-worklog/main/install.sh | bash
 #
 set -euo pipefail
 
 SKILL_NAME="htipmp-worklog"
-REPO="${REPO:-YOUR_GITHUB_USER/htipmp-worklog}"
+REPO="${REPO:-dxgegedev-max/htipmp-worklog}"
 BRANCH="${BRANCH:-main}"
 DEST="${DEST:-${OPENCODE_SKILLS:-$HOME/.config/opencode/skills}}"
 TARGET="$DEST/$SKILL_NAME"
@@ -35,10 +35,6 @@ if [ -f "$SCRIPT_DIR/SKILL.md" ]; then
     step "从本地仓库安装：$SCRIPT_DIR"
     SOURCE_DIR="$SCRIPT_DIR"
 else
-    if [ "$REPO" = "YOUR_GITHUB_USER/htipmp-worklog" ]; then
-        echo "请先把脚本里的 REPO 改成实际仓库，例如：REPO=yourname/htipmp-worklog ./install.sh" >&2
-        exit 1
-    fi
     if command -v git >/dev/null 2>&1; then
         step "git clone https://github.com/$REPO.git ($BRANCH)"
         git clone --depth 1 --branch "$BRANCH" "https://github.com/$REPO.git" "$TMP_DIR/$SKILL_NAME" >/dev/null 2>&1 || {

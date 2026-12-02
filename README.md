@@ -51,7 +51,7 @@
 
 ## 一键安装
 
-> 下面的 `YOUR_GITHUB_USER` 是占位符，使用前替换成实际仓库地址（或直接把仓库里的 `install.ps1` / `install.sh` 下发给 Agent）。
+> 下面的安装命令已指向本仓库。如果 Fork 了本项目，把 `dxgegedev-max` 换成你自己的 GitHub 用户名即可。
 
 ### 给 AI Agent 的安装提示词
 
@@ -60,7 +60,7 @@
 ```text
 帮我安装 htipmp-worklog 技能（海泰项目管理平台工作日志自动化）。
 
-1. 从 https://github.com/YOUR_GITHUB_USER/htipmp-worklog 克隆或下载仓库
+1. 从 https://github.com/dxgegedev-max/htipmp-worklog 克隆或下载仓库
 2. 安装到 OpenCode 技能目录：~/.config/opencode/skills/htipmp-worklog
    （Windows 为 %USERPROFILE%\.config\opencode\skills\htipmp-worklog）
    只需 SKILL.md、scripts/、references/ 三部分
@@ -76,13 +76,13 @@
 **Windows（PowerShell）**
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/YOUR_GITHUB_USER/htipmp-worklog/main/install.ps1 | iex"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/dxgegedev-max/htipmp-worklog/main/install.ps1 | iex"
 ```
 
 **macOS / Linux / WSL**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/YOUR_GITHUB_USER/htipmp-worklog/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/dxgegedev-max/htipmp-worklog/main/install.sh | bash
 ```
 
 **已经下载了仓库**（离线安装）：
@@ -111,7 +111,7 @@ DEST="$HOME/my-skills" ./install.sh  # 自定义技能目录
 ### 手动安装
 
 ```bash
-git clone --depth 1 https://github.com/YOUR_GITHUB_USER/htipmp-worklog.git
+git clone --depth 1 https://github.com/dxgegedev-max/htipmp-worklog.git
 ```
 
 Windows：
@@ -350,7 +350,7 @@ Get-Content "$env:TEMP\htipmp-list.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 更新：重新运行安装脚本即可覆盖技能文件，账号配置不受影响。
 
 ```powershell
-irm https://raw.githubusercontent.com/YOUR_GITHUB_USER/htipmp-worklog/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/dxgegedev-max/htipmp-worklog/main/install.ps1 | iex
 ```
 
 卸载：
@@ -395,10 +395,10 @@ rm -f "$HOME/.config/opencode/htipmp.json"   # 可选
 
 It logs in with your credentials, lists your engineering/R&D tasks, drafts today's log from your history when no content is given, validates date/hours/sensitive words, saves the log, and verifies it afterwards. It works as an OpenCode/Claude Code skill or as a standalone Python CLI.
 
-Install (replace `YOUR_GITHUB_USER`):
+Install:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/YOUR_GITHUB_USER/htipmp-worklog/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/dxgegedev-max/htipmp-worklog/main/install.sh | bash
 ```
 
 Then:

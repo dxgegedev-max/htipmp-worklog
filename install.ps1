@@ -18,11 +18,11 @@
     .\install.ps1 -Dest "D:\my-skills"
 
 .EXAMPLE
-    irm https://raw.githubusercontent.com/YOUR_GITHUB_USER/htipmp-worklog/main/install.ps1 | iex
+    irm https://raw.githubusercontent.com/dxgegedev-max/htipmp-worklog/main/install.ps1 | iex
 #>
 [CmdletBinding()]
 param(
-    [string]$Repo = "YOUR_GITHUB_USER/htipmp-worklog",
+    [string]$Repo = "dxgegedev-max/htipmp-worklog",
     [string]$Branch = "main",
     [string]$Dest = "",
     [switch]$SkipDependency
@@ -30,9 +30,10 @@ param(
 
 $ErrorActionPreference = "Stop"
 $SkillName = "htipmp-worklog"
+$DefaultRepo = "dxgegedev-max/htipmp-worklog"
 
-# 用 irm | iex 安装时无法传参，可用环境变量指定仓库
-if ($env:HTIPMP_REPO -and ($Repo -match "YOUR_GITHUB_USER")) {
+# 用 irm | iex 安装时无法传参，可用环境变量指定仓库（Fork 场景）
+if ($env:HTIPMP_REPO -and ($Repo -eq $DefaultRepo)) {
     $Repo = $env:HTIPMP_REPO
 }
 
@@ -90,15 +91,12 @@ if ($ScriptDir -and (Test-Path (Join-Path $ScriptDir "SKILL.md"))) {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
     $git = Get-Command git -ErrorAction SilentlyContinue
-    if ($git -and $Repo -notmatch "YOUR_GITHUB_USER") {
+    if ($git) {
         Write-Step "git clone https://github.com/$Repo.git ($Branch)"
         & git clone --depth 1 --branch $Branch "https://github.com/$Repo.git" (Join-Path $TempDir $SkillName)
         if ($LASTEXITCODE -ne 0) { throw "git clone 失败，请确认仓库地址和分支。" }
         $SourceDir = Join-Path $TempDir $SkillName
     } else {
-        if ($Repo -match "YOUR_GITHUB_USER") {
-            throw "请先把脚本里的 Repo 改成实际仓库（例如 yourname/htipmp-worklog），或在仓库目录内运行 .\install.ps1。"
-        }
         $zip = Join-Path $TempDir "repo.zip"
         $url = "https://github.com/$Repo/archive/refs/heads/$Branch.zip"
         Write-Step "下载 $url"
